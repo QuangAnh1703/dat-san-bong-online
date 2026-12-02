@@ -143,11 +143,6 @@ POST /api/bookings/:code/cancel                     Huy don
 | WF-09 | Ho so & diem uy tin | `/ho-so` | Chua lam |
 | WF-10 | Dashboard chu san | `/chu-san` | Chua lam |
 
-## Quy uoc lam viec
-
-Doc `CONTRIBUTING.md` truoc khi commit dau tien: quy uoc nhanh, commit, Pull Request,
-dat ten trong ma nguon, cach them man hinh moi va cach nem loi trong API.
-
 ## Quy uoc Git
 
 - `main` - ma nguon on dinh, luon chay duoc
