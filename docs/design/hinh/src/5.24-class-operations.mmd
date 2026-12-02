@@ -1,0 +1,82 @@
+classDiagram
+  direction LR
+  class AppUser {
+    +bigint id
+  }
+  class Booking {
+    +bigint id
+  }
+  class Venue {
+    +bigint id
+  }
+  class Review {
+    +int pitchRating
+    +int serviceRating
+    +string comment
+    +string ownerReply
+  }
+  class ComplaintTicket {
+    +string code
+    +string subject
+    +TicketStatus status
+    +string resolution
+    +timestamp infoDueAt
+  }
+  class ComplaintMessage {
+    +string content
+  }
+  class ComplaintEvidence {
+    +string url
+    +string mediaType
+  }
+  class Notification {
+    +string type
+    +string title
+    +string body
+    +bool isRead
+  }
+  class AuditLog {
+    +string action
+    +json beforeData
+    +json afterData
+  }
+  class VenueService {
+    +string name
+    +string category
+    +decimal price
+    +int stock
+  }
+  class ServiceOrder {
+    +string payMode
+    +decimal total
+  }
+  class MemberWallet {
+    +decimal balance
+    +string status
+  }
+  class KbArticle {
+    +string slug
+    +string title
+    +string[] audience
+    +string route
+    +string content
+  }
+  class TicketStatus {
+    <<enumeration>>
+    NEW
+    IN_PROGRESS
+    NEED_INFO
+    RESOLVED
+    CLOSED
+  }
+  Booking "1" -- "0..1" Review
+  Booking "1" -- "0..*" ComplaintTicket
+  ComplaintTicket "1" *-- "0..*" ComplaintMessage
+  ComplaintTicket "1" *-- "0..*" ComplaintEvidence
+  AppUser "1" -- "0..*" Notification
+  AppUser "1" -- "0..*" AuditLog : performs
+  Venue "1" *-- "0..*" VenueService
+  ServiceOrder "0..*" -- "1..*" VenueService
+  AppUser "1" -- "0..*" MemberWallet
+  Venue "1" -- "0..*" MemberWallet
+  ComplaintTicket ..> TicketStatus

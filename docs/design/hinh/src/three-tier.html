@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"></head><body><div class="canvas">
+<div class="tier grey" style="border-color:#8a8fbf">
+  <h2>System users (web browser on desktop or mobile)</h2>
+  <div class="row"><div class="box">Guest</div><div class="box">Player</div><div class="box">Venue owner</div><div class="box">Administrator</div></div>
+</div>
+<div class="arrow"><div class="ln"></div><span>HTTPS</span><div class="hd"></div></div>
+<div class="tier blue">
+  <h2>Tier 1 – Presentation (React 19 + Vite, on Vercel)</h2>
+  <div class="row">
+    <div class="box"><b>Pages and layouts</b><small>Tailwind CSS 4, mobile-first</small></div>
+    <div class="box"><b>React Router 7</b><small>role-protected routes</small></div>
+    <div class="box"><b>AppContext</b><small>session, role, shared data</small></div>
+    <div class="box"><b>apiClient</b><small>REST calls, JWT refresh</small></div>
+  </div>
+</div>
+<div class="arrow"><div class="ln"></div><span>REST / JSON + Bearer JWT</span><div class="hd"></div></div>
+<div class="tier yellow">
+  <h2>Tier 2 – Application (Node.js 20 + Express 4, on Render)</h2>
+  <div class="row" style="margin-bottom:10px">
+    <div class="box"><b>Middleware</b><small>JWT authentication, RBAC, ownership checks, request ID, rate limit</small></div>
+    <div class="box"><b>Routers (15 modules)</b><small>input validation, /api/* endpoints</small></div>
+    <div class="box"><b>Services</b><small>pricing, bookings, deposits, community, wallets, tournaments, chatbot</small></div>
+  </div>
+  <div class="row">
+    <div class="box"><b>Repositories</b><small>raw SQL via pg, transactions, AppError</small></div>
+    <div class="box"><b>Background job (60 s)</b><small>release holds, expire posts, complete matches, reminders</small></div>
+    <div class="box"><b>Integration adapters</b><small>SePay, DeepSeek, email, Cloudinary, Google</small></div>
+  </div>
+</div>
+<div class="arrow"><div class="ln"></div><span>SQL (pg), Redis protocol, HTTPS to providers</span><div class="hd"></div></div>
+<div class="row" style="gap:12px">
+  <div class="tier green" style="flex:1.05">
+    <h2>Tier 3 – Data</h2>
+    <div class="row">
+      <div class="box"><b>PostgreSQL 16</b><small>constraints, triggers, full-text search</small></div>
+      <div class="box"><b>Redis 7</b><small>OTP codes, rate limits</small></div>
+    </div>
+    <div class="row" style="margin-top:8px"><div class="box"><b>Migrations V01–V31</b><small>forward-only, checksum-validated</small></div></div>
+  </div>
+  <div class="tier red" style="flex:1">
+    <h2>External services</h2>
+    <div class="row">
+      <div class="box"><b>SePay</b><small>VietQR, webhook</small></div>
+      <div class="box"><b>DeepSeek</b><small>chat model</small></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div class="box"><b>Google</b><small>OAuth 2.0</small></div>
+      <div class="box"><b>Resend</b><small>email OTP</small></div>
+      <div class="box"><b>Cloudinary</b><small>images</small></div>
+    </div>
+  </div>
+</div>
+</div></body></html>

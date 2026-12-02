@@ -1,0 +1,80 @@
+erDiagram
+  direction LR
+  app_user ||--o{ booking : makes
+  venue ||--o{ booking : receives
+  booking ||--|{ booking_slot : reserves
+  field ||--o{ booking_slot : "booked in"
+  booking_slot ||--o| price_history : "priced as"
+  booking ||--o| recurring_contract : "repeats by"
+  booking ||--o{ booking_service : "add-ons"
+  booking ||--o{ payment : "paid by"
+  payment ||--o{ payment_transaction : records
+  payment ||--o{ refund : "refunded by"
+  booking ||--o{ bank_transaction : "matched to"
+  app_user {
+    bigint id PK
+  }
+  venue {
+    bigint id PK
+  }
+  field {
+    bigint id PK
+  }
+  booking {
+    bigint id PK
+    varchar code UK
+    enum kind
+    enum status
+    bigint venue_id FK
+    bigint user_id FK
+    timestamptz hold_expires_at
+  }
+  booking_slot {
+    bigint id PK
+    bigint booking_id FK
+    bigint field_id FK
+    tstzrange time_range
+    enum status
+  }
+  price_history {
+    bigint id PK
+    bigint booking_slot_id FK
+    bigint price_rule_id FK
+    numeric final_price
+  }
+  recurring_contract {
+    bigint id PK
+    bigint booking_id FK,UK
+    date end_date
+  }
+  booking_service {
+    bigint booking_id PK,FK
+    bigint service_id PK,FK
+    smallint quantity
+  }
+  payment {
+    bigint id PK
+    bigint booking_id FK
+    enum method
+    enum status
+    numeric amount
+  }
+  payment_transaction {
+    bigint id PK
+    bigint payment_id FK
+    varchar provider_txn_no UK
+    numeric amount
+  }
+  refund {
+    bigint id PK
+    bigint payment_id FK
+    numeric amount
+    varchar status
+  }
+  bank_transaction {
+    bigint id PK
+    varchar provider_txn_id UK
+    bigint booking_id FK
+    numeric amount
+    varchar status
+  }

@@ -1,0 +1,69 @@
+erDiagram
+  direction LR
+  booking ||--o| review : "rated by"
+  booking ||--o{ complaint_ticket : "disputed in"
+  complaint_ticket ||--o{ complaint_message : thread
+  complaint_ticket ||--o{ complaint_evidence : evidence
+  app_user ||--o{ notification : receives
+  booking ||--o{ service_order : "POS order"
+  service_order ||--|{ service_order_item : lines
+  app_user ||--o{ member_wallet : holds
+  member_wallet ||--o{ wallet_txn : ledger
+  app_user ||--o{ wallet_topup : "tops up"
+  app_user {
+    bigint id PK
+  }
+  booking {
+    bigint id PK
+  }
+  review {
+    bigint id PK
+    bigint booking_id FK,UK
+    smallint pitch_rating
+  }
+  complaint_ticket {
+    bigint id PK
+    varchar code UK
+    bigint reporter_id FK
+    bigint booking_id FK
+    enum status
+  }
+  complaint_message {
+    bigint id PK
+    bigint ticket_id FK
+  }
+  complaint_evidence {
+    bigint id PK
+    bigint ticket_id FK
+  }
+  notification {
+    bigint id PK
+    bigint user_id FK
+    boolean is_read
+  }
+  service_order {
+    bigint id PK
+    bigint booking_id FK
+    numeric total
+  }
+  service_order_item {
+    bigint order_id PK,FK
+    bigint service_id PK,FK
+    smallint quantity
+  }
+  member_wallet {
+    bigint id PK
+    bigint user_id FK
+    bigint venue_id FK
+    numeric balance
+  }
+  wallet_txn {
+    bigint id PK
+    bigint wallet_id FK
+    numeric amount
+  }
+  wallet_topup {
+    bigint id PK
+    varchar code UK
+    bigint user_id FK
+  }

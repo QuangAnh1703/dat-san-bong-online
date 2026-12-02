@@ -1,0 +1,27 @@
+sequenceDiagram
+  autonumber
+  actor P as Player
+  participant FE as Venue detail page
+  participant MW as Auth middleware
+  participant R as bookings.routes
+  participant PS as pricing.service
+  participant DB as PostgreSQL
+  P->>FE: Select field + time, click Book
+  FE->>MW: POST /api/bookings (Bearer JWT)
+  MW->>R: req.user
+  R->>R: Check start time not passed
+  R->>PS: quoteSlot(venue, field type, date, time)
+  PS->>DB: Read price_rule, promotion
+  PS-->>R: Final + original price
+  R->>DB: BEGIN
+  R->>DB: INSERT booking (HELD, hold_expires_at)
+  R->>DB: INSERT booking_slot, price_history
+  alt no_slot_overlap violated (23P01)
+    DB-->>R: Exclusion violation
+    R->>DB: ROLLBACK
+    R-->>FE: 409 SLOT_TAKEN
+  else Success
+    R->>DB: COMMIT
+    R-->>FE: 201 { code, total, deposit, holdExpiresAt }
+    FE-->>P: Show VietQR payment panel
+  end

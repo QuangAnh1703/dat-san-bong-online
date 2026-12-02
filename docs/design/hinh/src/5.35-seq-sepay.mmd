@@ -1,0 +1,29 @@
+sequenceDiagram
+  autonumber
+  participant BANK as Bank
+  participant SP as SePay
+  participant R as sepay.routes
+  participant SV as sepay / deposit service
+  participant DB as PostgreSQL
+  participant FE as Payment panel (frontend)
+  BANK->>SP: Money arrives in platform account
+  SP->>R: POST /api/payments/sepay/webhook (Apikey)
+  R->>R: Verify API key
+  R->>SV: Process transaction
+  SV->>SV: Extract BK… code from transfer note
+  SV->>DB: BEGIN, look up provider_txn_no
+  alt Already processed
+    SV-->>R: Ignore (idempotent)
+  else New transaction
+    SV->>DB: INSERT payment_transaction, add to payment
+    opt Deposit fully paid
+      SV->>DB: settlePaidDeposit: payment SUCCESS, booking + slots CONFIRMED
+      SV->>DB: INSERT notification (player, owner)
+    end
+    SV->>DB: COMMIT
+  end
+  R-->>SP: 200 { success: true }
+  loop Every 4 seconds
+    FE->>R: GET /api/payments/sepay/:code
+    R-->>FE: Booking status, remaining amount
+  end

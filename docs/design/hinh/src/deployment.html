@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"></head><body><div class="canvas">
+<div class="row" style="gap:14px">
+  <div class="tier grey" style="flex:1"><h2>Clients</h2>
+    <div class="box"><b>Users</b><small>desktop and mobile browsers</small></div>
+    <div class="arrow"><div class="ln"></div><span>HTTPS</span><div class="hd"></div></div>
+    <div class="box"><b>DNS at iNET</b><small>www, @ → Vercel; api → Render</small></div>
+  </div>
+  <div class="tier grey" style="flex:1;border-color:#555"><h2>GitHub</h2>
+    <div class="box"><b>Repository</b><small>main branch</small></div>
+    <div class="arrow"><div class="ln"></div><span>push</span><div class="hd"></div></div>
+    <div class="box"><b>GitHub Actions CI</b><small>build frontend, run backend tests</small></div>
+  </div>
+</div>
+<div class="row" style="gap:14px;font-size:15px;color:#333;margin:4px 0">
+  <div style="flex:1;text-align:center">▼ page requests &nbsp;&nbsp; ▼ API requests</div>
+  <div style="flex:1;text-align:center">▼ auto deploy (Vercel) &nbsp;&nbsp; ▼ deploy after CI passes (Render)</div>
+</div>
+<div class="row" style="gap:14px">
+  <div class="tier blue" style="flex:0.8"><h2>Vercel</h2>
+    <div class="box"><b>React frontend</b><small>static build<br>https://www.sanbong.id.vn<br>sanbong.id.vn → 308 → www</small></div>
+    <div style="font-size:15px;text-align:center;margin-top:8px">REST/JSON + JWT ▶<br><small>(VITE_API_URL)</small></div>
+  </div>
+  <div class="tier yellow" style="flex:1.2"><h2>Render (render.yaml)</h2>
+    <div class="box"><b>Web service sanbong-api</b><small>Node.js 20 + Express 4 · https://api.sanbong.id.vn<br>runs migrations on start · 60 s background job</small></div>
+    <div class="arrow"><div class="ln"></div><span>private network</span><div class="hd"></div></div>
+    <div class="row">
+      <div class="box green"><b>PostgreSQL 16</b><small>sanbong-db</small></div>
+      <div class="box green"><b>Redis</b><small>sanbong-redis</small></div>
+    </div>
+  </div>
+</div>
+<div class="arrow"><div class="ln"></div><span>HTTPS calls from the API; SePay calls POST /api/payments/sepay/webhook</span><div class="hd"></div></div>
+<div class="tier red"><h2>External services</h2>
+  <div class="row">
+    <div class="box"><b>SePay</b><small>VietQR, webhook</small></div>
+    <div class="box"><b>Google</b><small>OAuth 2.0</small></div>
+    <div class="box"><b>DeepSeek</b><small>chat API</small></div>
+    <div class="box"><b>Resend</b><small>email API</small></div>
+    <div class="box"><b>Cloudinary</b><small>images</small></div>
+  </div>
+</div>
+</div></body></html>

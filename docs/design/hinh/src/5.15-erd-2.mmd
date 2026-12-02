@@ -1,0 +1,78 @@
+erDiagram
+  direction LR
+  app_user ||--o{ venue : owns
+  venue ||--|{ field : contains
+  venue ||--o{ venue_image : has
+  venue ||--o{ venue_amenity : offers
+  amenity ||--o{ venue_amenity : "listed in"
+  venue ||--o{ venue_approval : "approval history"
+  venue ||--o{ price_rule : "priced by"
+  venue ||--o{ promotion : runs
+  promotion ||--o{ promotion_time_span : "applies to"
+  venue ||--o{ venue_service : sells
+  venue ||--o{ membership_plan : offers
+  app_user {
+    bigint id PK
+  }
+  venue {
+    bigint id PK
+    bigint owner_id FK
+    varchar district_code FK
+    enum status
+    numeric deposit_rate
+  }
+  field {
+    bigint id PK
+    bigint venue_id FK
+    enum type
+    boolean is_active
+  }
+  venue_image {
+    bigint id PK
+    bigint venue_id FK
+    boolean is_cover
+  }
+  amenity {
+    varchar code PK
+    varchar name
+  }
+  venue_amenity {
+    bigint venue_id PK,FK
+    varchar amenity_code PK,FK
+  }
+  venue_approval {
+    bigint id PK
+    bigint venue_id FK
+    bigint admin_id FK
+    varchar action
+  }
+  price_rule {
+    bigint id PK
+    bigint venue_id FK
+    enum day_type
+    int4range time_span
+    numeric base_price
+  }
+  promotion {
+    bigint id PK
+    bigint venue_id FK
+    enum type
+    numeric discount_percent
+    numeric floor_price
+  }
+  promotion_time_span {
+    bigint promotion_id PK,FK
+    int4range time_span PK
+  }
+  venue_service {
+    bigint id PK
+    bigint venue_id FK
+    varchar category
+    int stock
+  }
+  membership_plan {
+    bigint id PK
+    bigint venue_id FK
+    numeric price
+    numeric bonus
+  }

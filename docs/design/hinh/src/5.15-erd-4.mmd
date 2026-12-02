@@ -1,0 +1,68 @@
+erDiagram
+  direction LR
+  booking ||--o{ match_post : "posted for"
+  team ||--o{ match_post : authors
+  match_post ||--o{ join_request : receives
+  app_user ||--o{ join_request : sends
+  booking ||--o{ match_participant : includes
+  app_user ||--o{ match_participant : "plays in"
+  booking ||--o| conversation : "group chat"
+  conversation ||--o{ conversation_member : has
+  conversation ||--o{ message : contains
+  booking ||--o{ split_bill : "split by"
+  split_bill ||--|{ split_bill_share : "divided into"
+  app_user {
+    bigint id PK
+  }
+  team {
+    bigint id PK
+  }
+  booking {
+    bigint id PK
+  }
+  match_post {
+    bigint id PK
+    enum type
+    enum status
+    bigint booking_id FK
+    bigint team_id FK
+    smallint slots_needed
+  }
+  join_request {
+    bigint id PK
+    bigint post_id FK
+    bigint requester_user_id FK
+    bigint requester_team_id FK
+    enum status
+  }
+  match_participant {
+    bigint booking_id PK,FK
+    bigint user_id PK,FK
+    varchar source
+  }
+  conversation {
+    bigint id PK
+    bigint booking_id FK,UK
+  }
+  conversation_member {
+    bigint conversation_id PK,FK
+    bigint user_id PK,FK
+  }
+  message {
+    bigint id PK
+    bigint conversation_id FK
+    bigint sender_id FK
+  }
+  split_bill {
+    bigint id PK
+    bigint booking_id FK
+    varchar mode
+    numeric total_amount
+  }
+  split_bill_share {
+    bigint id PK
+    bigint split_bill_id FK
+    bigint user_id FK
+    numeric amount
+    varchar status
+  }

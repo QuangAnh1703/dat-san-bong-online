@@ -1,0 +1,70 @@
+classDiagram
+  direction LR
+  class AppUser {
+    +bigint id
+    +UserRole role
+  }
+  class Venue {
+    +bigint id
+    +string name
+    +string address
+    +VenueStatus status
+    +decimal depositRate
+    +decimal avgRating
+    +int ratingCount
+    +time openTime
+    +time closeTime
+  }
+  class Field {
+    +bigint id
+    +string name
+    +FieldType type
+    +bool isActive
+  }
+  class VenueImage {
+    +string url
+    +bool isCover
+  }
+  class VenueApproval {
+    +string action
+    +string reason
+    +timestamp createdAt
+  }
+  class PriceRule {
+    +FieldType fieldType
+    +DayType dayType
+    +int4range timeSpan
+    +decimal basePrice
+  }
+  class Promotion {
+    +PromotionType type
+    +int discountPercent
+    +date validFrom
+    +date validTo
+  }
+  class Amenity {
+    +string code
+    +string name
+  }
+  class VenueStatus {
+    <<enumeration>>
+    PENDING
+    APPROVED
+    REJECTED
+    SUSPENDED
+  }
+  class FieldType {
+    <<enumeration>>
+    F5
+    F7
+    F11
+  }
+  AppUser "1" -- "0..*" Venue : owns
+  Venue "1" *-- "1..*" Field
+  Venue "1" *-- "0..*" VenueImage
+  Venue "1" -- "0..*" VenueApproval
+  Venue "1" *-- "0..*" PriceRule
+  Venue "1" -- "0..*" Promotion
+  Venue "0..*" -- "0..*" Amenity
+  Venue ..> VenueStatus
+  Field ..> FieldType

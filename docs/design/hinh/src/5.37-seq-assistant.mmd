@@ -1,0 +1,28 @@
+sequenceDiagram
+  autonumber
+  actor U as User
+  participant W as ChatbotWidget
+  participant R as chatbot.routes
+  participant RD as Redis
+  participant KB as chatbot.repository
+  participant DS as DeepSeek API
+  U->>W: Type a question
+  W->>R: POST /api/chatbot/messages
+  R->>RD: Count turns (20 / 10 min)
+  alt Limit exceeded
+    R-->>W: 429 RATE_LIMITED
+  else Within limit
+    R->>KB: Search articles by question + role
+    KB-->>R: Matching knowledge articles
+    R->>DS: Prompt (role, sitemap, articles)
+    loop Up to 4 tool rounds
+      DS-->>R: Tool call request
+      R->>KB: search_venues / find_free_slots (read-only)
+      KB-->>R: Results
+      R->>DS: Tool results
+    end
+    DS-->>R: Final answer
+    R->>R: Filter links against role sitemap
+    R-->>W: 200 { reply }
+  end
+  W-->>U: Show the answer

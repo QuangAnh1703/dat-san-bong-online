@@ -1,0 +1,28 @@
+flowchart TD
+  S((" ")):::st --> C{"Method?"}:::dec
+  C -- "Phone" --> P1["Enter phone, full name, password"]
+  P1 --> P2{"Input valid?"}:::dec
+  P2 -- "No" --> ERR["Return controlled error"]
+  P2 -- "Yes" --> CR["Create account"]
+  C -- "Email" --> E1["Enter email, send OTP"]
+  E1 --> E2["Store OTP in Redis for 15 min"]
+  E2 --> E3{"OTP correct?"}:::dec
+  E3 -- "Wrong, attempts left" --> E3
+  E3 -- "Too many attempts" --> ERR
+  E3 -- "Correct" --> E4["Issue temp_token (10-min JWT)"] --> E5["Set password, finish"] --> CR
+  C -- "Google" --> G1["Authenticate with Google"] --> G2{"Account exists?"}:::dec
+  G2 -- "No" --> CR
+  G2 -- "Yes" --> LK{"Account locked?"}:::dec
+  C -- "Sign in" --> L1["Enter phone/email + password"] --> L2{"Password OK?"}:::dec
+  L2 -- "No" --> ERR
+  L2 -- "Yes" --> LK
+  CR --> TK
+  LK -- "Yes" --> ERR
+  LK -- "No" --> TK["Issue 15-min access token + 7-day refresh token"]
+  TK --> PF{"Profile incomplete?"}:::dec
+  PF -- "Yes" --> HS["Redirect to /ho-so to complete profile"] --> END
+  PF -- "No" --> HOME["Open role-based home"] --> END((("  "))):::st
+  ERR --> END
+
+  classDef st fill:#111,stroke:#111,color:#111
+  classDef dec fill:#fff7e0,stroke:#b89b3c

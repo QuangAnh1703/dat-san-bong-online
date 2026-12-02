@@ -1,0 +1,19 @@
+flowchart TD
+  S((" ")):::st --> A["Player submits a complaint linked to a booking"]
+  A --> B["Ticket NEW"]
+  B --> C["Admin opens the case: IN_PROGRESS"]
+  C --> D{"Evidence?"}:::dec
+  D -- "No" --> E["NEED_INFO, due in 24 h"]
+  E --> F{"Reply in time?"}:::dec
+  F -- "Yes" --> G["Send messages + evidence links"] --> C
+  F -- "Overdue" --> H["Flag info_overdue for admin decision"] --> D2
+  D -- "Yes" --> D2{"Verdict"}:::dec
+  D2 -- "Refund deposit" --> I["Booking REFUNDED, refund recorded"]
+  D2 -- "No refund" --> J["Record reason"]
+  I --> K{"Penalise?"}:::dec
+  J --> K
+  K -- "Yes" --> L["Deduct reputation / lock account"] --> M
+  K -- "No" --> M["Ticket RESOLVED, notify reporter"] --> END((("  "))):::st
+
+  classDef st fill:#111,stroke:#111,color:#111
+  classDef dec fill:#fff7e0,stroke:#b89b3c

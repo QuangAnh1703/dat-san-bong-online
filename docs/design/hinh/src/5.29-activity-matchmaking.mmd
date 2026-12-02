@@ -1,0 +1,19 @@
+flowchart TD
+  S((" ")):::st --> A["Captain with a CONFIRMED booking posts a challenge"]
+  A --> B{"≥ 30 min left?"}:::dec
+  B -- "No" --> R1["Return MATCH_TOO_SOON"] --> END
+  B -- "Yes" --> C["Post OPEN on /giao-huu"]
+  C --> D["Another team sends a join request"]
+  D --> E{"Clash?"}:::dec
+  E -- "Yes" --> R2["Return SCHEDULE_CONFLICT"] --> D
+  E -- "No" --> F["Request PENDING, notify host"]
+  F --> G{"Host accepts?"}:::dec
+  G -- "Reject" --> H["Request REJECTED, notify away team"] --> C
+  G -- "Accept" --> I["Lock post row (FOR UPDATE)"]
+  I --> J{"Post still OPEN?"}:::dec
+  J -- "No" --> R3["Return already matched"] --> END
+  J -- "Yes" --> K["Post MATCHED, other requests REJECTED"]
+  K --> L["Both teams join the match chat, notifications sent"] --> END((("  "))):::st
+
+  classDef st fill:#111,stroke:#111,color:#111
+  classDef dec fill:#fff7e0,stroke:#b89b3c

@@ -1,0 +1,23 @@
+flowchart LR
+  A["🧍<br/>Administrator"]:::actor
+  subgraph SYS["SanBong.id.vn system"]
+    direction TB
+    C1(["Review owner requests"]):::uc
+    C2(["Approve / reject venues with reason"]):::uc
+    C3(["Manage & lock accounts"]):::uc
+    C3b(["Confirm cancelling a locked owner's bookings"]):::uc
+    C4(["Resolve complaints"]):::uc
+    C4b(["Request more information (24 h)"]):::uc
+    C4c(["Refund deposit / deduct reputation"]):::uc
+    C5(["View & export system reports"]):::uc
+    C6(["Manage frozen member wallets"]):::uc
+    C7(["Manage assistant knowledge base"]):::uc
+  end
+  A --- C1 & C2 & C3 & C4 & C5 & C6 & C7
+  C3b -. "«extend»" .-> C3
+  C4b -. "«extend»" .-> C4
+  C4c -. "«extend»" .-> C4
+
+  classDef actor fill:#ffffff,stroke:#ffffff,font-size:15px
+  classDef uc fill:#eef4fc,stroke:#4b6b9a
+  style SYS fill:#fafafa,stroke:#64748b,stroke-width:1.5px

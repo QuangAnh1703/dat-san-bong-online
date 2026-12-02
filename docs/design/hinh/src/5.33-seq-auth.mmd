@@ -1,0 +1,26 @@
+sequenceDiagram
+  autonumber
+  actor U as User
+  participant FE as Frontend (apiClient)
+  participant R as auth.routes
+  participant DB as PostgreSQL
+  participant J as JWT service
+  U->>FE: Enter phone/email + password
+  FE->>R: POST /api/auth/login
+  R->>DB: Find app_user
+  DB-->>R: User record
+  R->>R: bcrypt.compare(password, password_hash)
+  alt Wrong password or LOCKED account
+    R-->>FE: 401 / 403 + error code
+  else Valid
+    R->>J: Sign access (15 min) + refresh (7 days)
+    R-->>FE: 200 { user, accessToken, refreshToken }
+    FE->>FE: Store tokens in localStorage
+  end
+  Note over FE,R: Later requests send Authorization: Bearer access token
+  FE->>R: Any request (expired token)
+  R-->>FE: 401 TOKEN_EXPIRED
+  FE->>R: POST /api/auth/refresh (once for all failed requests)
+  R->>J: Verify refresh token, sign new tokens
+  R-->>FE: New tokens
+  FE->>R: Retry queued requests

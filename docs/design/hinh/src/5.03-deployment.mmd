@@ -1,0 +1,38 @@
+flowchart TB
+  U["👥 Users<br/>Desktop / mobile browser"]
+  DNS["🌐 DNS (iNET)<br/>www · @ · api . sanbong.id.vn"]
+  subgraph GH["GitHub"]
+    REPO["Repository<br/>dat-san-bong-online"] --> CI["GitHub Actions CI<br/>build frontend · test backend"]
+  end
+  subgraph VC["Vercel"]
+    FE["React frontend (static build)<br/><b>https://www.sanbong.id.vn</b><br/>sanbong.id.vn → 308 → www"]
+  end
+  subgraph RD["Render (defined in render.yaml)"]
+    API["Web Service <b>sanbong-api</b><br/>Node.js 20 + Express 4<br/><b>https://api.sanbong.id.vn</b><br/>migrate on startup · 60 s background jobs"]
+    DB[("PostgreSQL 16<br/>sanbong-db")]
+    RE[("Redis<br/>sanbong-redis")]
+    API -- "DATABASE_URL (private network)" --> DB
+    API -- "REDIS_URL (private network)" --> RE
+  end
+  subgraph EX["External services"]
+    SP["SePay<br/>VietQR · webhook"]
+    GG["Google OAuth 2.0"]
+    DS["DeepSeek API"]
+    EM["Email API (Brevo)"]
+    CL["Cloudinary"]
+  end
+  U -- "HTTPS" --> DNS
+  DNS --> FE
+  DNS --> API
+  FE -- "REST/JSON + JWT<br/>VITE_API_URL" --> API
+  CI -- "auto deploy" --> FE
+  CI -- "deploy after CI passes" --> API
+  SP -- "POST /api/payments/sepay/webhook" --> API
+  API <--> GG
+  API --> DS
+  API --> EM
+  API --> CL
+  classDef ext fill:#fdf1ef,stroke:#c98a8a
+  classDef data fill:#eef8ee,stroke:#6aa86a
+  class SP,GG,DS,EM,CL ext
+  class DB,RE data

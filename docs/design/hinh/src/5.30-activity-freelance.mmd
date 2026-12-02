@@ -1,0 +1,23 @@
+flowchart TD
+  S((" ")):::st --> T{"Who posts?"}:::dec
+  T -- "Captain" --> A["Post recruitment for 1–10 players with cost"]
+  A --> B["Players apply"]
+  B --> C{"Accepted?"}:::dec
+  C -- "Reject" --> B
+  C -- "Accept" --> D["FOR UPDATE transaction:<br/>slots_filled + 1, add match_participant"]
+  D --> E{"Full?"}:::dec
+  E -- "No" --> B
+  E -- "Yes" --> F["Post MATCHED"]
+  T -- "Player" --> P1["Post looking-for-team with free time range"]
+  P1 --> P2["Captain sends invitation (expires in 30 min)"]
+  P2 --> P3{"Accepted in time?"}:::dec
+  P3 -- "No" --> P4["Invitation EXPIRED"] --> END
+  P3 -- "Yes" --> F
+  F --> G["Reveal phone numbers, join match chat"]
+  G --> H{"Withdraws?"}:::dec
+  H -- "No" --> END
+  H -- "Yes, < 1 h before kick-off" --> I["Deduct 5 reputation points,<br/>bump recruitment post"] --> END((("  "))):::st
+  H -- "Yes, earlier" --> J["Leave match, reopen the spot"] --> END
+
+  classDef st fill:#111,stroke:#111,color:#111
+  classDef dec fill:#fff7e0,stroke:#b89b3c

@@ -1,0 +1,15 @@
+flowchart TD
+  S((" ")):::st --> A["User sends a question"]
+  A --> B{"Rate limited?"}:::dec
+  B -- "Yes" --> R["Ask to retry later"] --> END
+  B -- "No" --> C["Resolve role: GUEST / PLAYER / OWNER / ADMIN"]
+  C --> D["Search kb_article: accent-free full-text + trigram,<br/>filtered by the role's audience"]
+  D --> E["Build prompt: role + sitemap + articles"]
+  E --> F["Call DeepSeek"]
+  F --> G{"Tool call?"}:::dec
+  G -- "Yes (max 4 rounds)" --> H["Run read-only tool:<br/>search venues, venue detail, free slots"] --> F
+  G -- "No" --> I["Filter links against the role's sitemap"]
+  I --> J["Return the answer (no data written)"] --> END((("  "))):::st
+
+  classDef st fill:#111,stroke:#111,color:#111
+  classDef dec fill:#fff7e0,stroke:#b89b3c

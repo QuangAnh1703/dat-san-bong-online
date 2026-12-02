@@ -1,0 +1,29 @@
+flowchart LR
+  P["🧍<br/>Player"]:::actor
+  subgraph SYS["SanBong.id.vn system"]
+    direction TB
+    A1(["Register with phone / email OTP / Google"]):::uc
+    A2(["Search venues by district & time"]):::uc
+    A3(["View venue detail & free slots"]):::uc
+    A4(["Hold a slot & book"]):::uc
+    A5(["Pay deposit via VietQR"]):::uc
+    A6(["Book recurring slots"]):::uc
+    A7(["Cancel before kick-off"]):::uc
+    A8(["Review venue after the match"]):::uc
+    A9(["Post / accept friendly match"]):::uc
+    A10(["Recruit / apply as freelance player"]):::uc
+    A11(["Chat in match group"]):::uc
+    A12(["Split the bill & team fund"]):::uc
+    A13(["View Elo leaderboard, join tournaments"]):::uc
+    A14(["Submit & follow complaints"]):::uc
+    A15(["Edit profile, view reputation"]):::uc
+  end
+  SP["🏦<br/>SePay"]:::actor
+  P --- A1 & A2 & A3 & A4 & A6 & A7 & A8 & A9 & A10 & A11 & A12 & A13 & A14 & A15
+  A4 -. "«include»" .-> A5
+  A6 -. "«include»" .-> A5
+  A5 --- SP
+
+  classDef actor fill:#ffffff,stroke:#ffffff,font-size:15px
+  classDef uc fill:#eef4fc,stroke:#4b6b9a
+  style SYS fill:#fafafa,stroke:#64748b,stroke-width:1.5px

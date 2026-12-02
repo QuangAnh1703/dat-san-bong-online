@@ -1,0 +1,65 @@
+erDiagram
+  direction LR
+  district ||--o{ user_profile : "home area"
+  district ||--o{ team : "based in"
+  app_user ||--|| user_profile : has
+  app_user ||--o{ oauth_account : links
+  app_user ||--o{ owner_request : submits
+  app_user ||--o{ team : captains
+  team ||--o{ team_member : has
+  app_user ||--o{ team_member : joins
+  app_user ||--o{ reputation_log : "score history"
+  team ||--o{ team_fund_log : "fund history"
+  app_user {
+    bigint id PK
+    varchar phone UK
+    varchar email UK
+    enum role
+    enum status
+  }
+  user_profile {
+    bigint user_id PK,FK
+    varchar district_code FK
+    enum skill_level
+    smallint reputation_score
+  }
+  oauth_account {
+    bigint id PK
+    bigint user_id FK
+    varchar provider
+    varchar provider_uid
+  }
+  owner_request {
+    bigint id PK
+    bigint user_id FK
+    varchar status
+    bigint reviewed_by FK
+  }
+  district {
+    varchar code PK
+    varchar name
+  }
+  team {
+    bigint id PK
+    bigint captain_id FK
+    varchar district_code FK
+    int elo
+    numeric fund_balance
+  }
+  team_member {
+    bigint team_id PK,FK
+    bigint user_id PK,FK
+    varchar role_in_team
+  }
+  reputation_log {
+    bigint id PK
+    bigint user_id FK
+    smallint delta
+    smallint balance_after
+  }
+  team_fund_log {
+    bigint id PK
+    bigint team_id FK
+    numeric delta
+    numeric balance_after
+  }

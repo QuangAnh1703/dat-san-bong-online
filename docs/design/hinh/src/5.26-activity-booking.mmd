@@ -1,0 +1,17 @@
+flowchart TD
+  S((" ")):::st --> A["Player selects date, field and time"]
+  A --> B{"Signed in?"}:::dec
+  B -- "No" --> LG["Open sign-in modal"] --> B
+  B -- "Yes" --> C{"Time passed?"}:::dec
+  C -- "Yes" --> E1["Return SLOT_IN_PAST"] --> END
+  C -- "No" --> D["Price on server:<br/>price rules + flash sale + add-on services"]
+  D --> F["Begin transaction: insert booking + booking_slot (HELD)<br/>hold_expires_at = now + 15 min"]
+  F --> G{"Slot overlap?"}:::dec
+  G -- "Yes" --> H["Roll back,<br/>return SLOT_TAKEN (409)"] --> END
+  G -- "No" --> I["Show VietQR payment panel"]
+  I --> J{"Paid in time?"}:::dec
+  J -- "Yes" --> K["Booking and slots CONFIRMED"] --> END
+  J -- "No" --> L["Background job: CANCELLED_EXPIRED,<br/>slots RELEASED"] --> END((("  "))):::st
+
+  classDef st fill:#111,stroke:#111,color:#111
+  classDef dec fill:#fff7e0,stroke:#b89b3c

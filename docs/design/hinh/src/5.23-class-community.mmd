@@ -1,0 +1,79 @@
+classDiagram
+  direction LR
+  class Booking {
+    +bigint id
+    +string code
+  }
+  class Team {
+    +bigint id
+    +int elo
+  }
+  class MatchPost {
+    +PostType type
+    +PostStatus status
+    +date playDate
+    +int4range timeSpan
+    +SkillLevel requiredLevel
+    +int slotsNeeded
+    +int slotsFilled
+    +decimal costAmount
+    +timestamp bumpedAt
+  }
+  class JoinRequest {
+    +string kind
+    +RequestStatus status
+    +string message
+    +timestamp expiresAt
+  }
+  class MatchParticipant {
+    +string source
+    +Position position
+    +timestamp cancelledAt
+  }
+  class Conversation {
+    +bigint bookingId
+  }
+  class Message {
+    +string content
+    +timestamp createdAt
+  }
+  class SplitBill {
+    +string mode
+    +int sponsorPercent
+    +decimal totalAmount
+    +timestamp dueAt
+  }
+  class SplitBillShare {
+    +string phone
+    +decimal amount
+    +string status
+  }
+  class MatchResult {
+    +int homeScore
+    +int awayScore
+    +int homeEloDelta
+    +int awayEloDelta
+  }
+  class Tournament {
+    +string name
+    +string format
+    +int maxTeams
+    +string status
+  }
+  class PostType {
+    <<enumeration>>
+    TEAM_FINDS_TEAM
+    TEAM_FINDS_PLAYER
+    PLAYER_FINDS_TEAM
+  }
+  Booking "1" -- "0..*" MatchPost
+  MatchPost "1" *-- "0..*" JoinRequest
+  Booking "1" -- "0..*" MatchParticipant
+  Booking "1" -- "0..1" Conversation
+  Conversation "1" *-- "0..*" Message
+  Booking "1" -- "0..*" SplitBill
+  SplitBill "1" *-- "1..*" SplitBillShare
+  Booking "1" -- "0..1" MatchResult
+  Team "1" -- "0..*" MatchResult
+  Tournament "0..*" -- "0..*" Team : registered teams
+  MatchPost ..> PostType

@@ -1,0 +1,65 @@
+classDiagram
+  direction LR
+  class AppUser {
+    +bigint id
+    +string phone
+    +string email
+    +string passwordHash
+    +UserRole role
+    +UserStatus status
+    +timestamp lastLoginAt
+  }
+  class UserProfile {
+    +string fullName
+    +string avatarUrl
+    +SkillLevel skillLevel
+    +Position preferredPosition
+    +int reputationScore
+    +int totalMatches
+  }
+  class OAuthAccount {
+    +string provider
+    +string providerUid
+  }
+  class Team {
+    +bigint id
+    +string name
+    +int elo
+    +int wins
+    +int losses
+    +decimal fundBalance
+  }
+  class TeamMember {
+    +string roleInTeam
+    +timestamp joinedAt
+  }
+  class ReputationLog {
+    +int delta
+    +string reason
+    +int balanceAfter
+  }
+  class OwnerRequest {
+    +string status
+    +string rejectionReason
+  }
+  class UserRole {
+    <<enumeration>>
+    PLAYER
+    OWNER
+    ADMIN
+  }
+  class UserStatus {
+    <<enumeration>>
+    PENDING_VERIFY
+    ACTIVE
+    LOCKED
+  }
+  AppUser "1" -- "1" UserProfile
+  AppUser "1" -- "0..*" OAuthAccount
+  AppUser "1" -- "0..*" Team : captain
+  Team "1" *-- "0..*" TeamMember
+  AppUser "1" -- "0..*" TeamMember
+  AppUser "1" -- "0..*" ReputationLog
+  AppUser "1" -- "0..*" OwnerRequest
+  AppUser ..> UserRole
+  AppUser ..> UserStatus

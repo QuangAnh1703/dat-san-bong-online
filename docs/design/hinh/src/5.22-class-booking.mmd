@@ -1,0 +1,77 @@
+classDiagram
+  direction LR
+  class Booking {
+    +bigint id
+    +string code
+    +BookingKind kind
+    +BookingStatus status
+    +decimal totalAmount
+    +decimal depositAmount
+    +timestamp holdExpiresAt
+    +timestamp confirmedAt
+    +timestamp cancelledAt
+  }
+  class BookingSlot {
+    +date playDate
+    +tstzrange timeRange
+    +decimal price
+    +SlotStatus status
+  }
+  class RecurringContract {
+    +int weekdays
+    +date startDate
+    +date endDate
+    +int discountPercent
+  }
+  class PriceHistory {
+    +decimal basePrice
+    +decimal discountAmount
+    +decimal finalPrice
+  }
+  class Payment {
+    +PaymentMethod method
+    +PaymentStatus status
+    +decimal amount
+    +timestamp paidAt
+  }
+  class PaymentTransaction {
+    +string provider
+    +string providerTxnNo
+    +decimal amount
+    +json rawPayload
+  }
+  class Refund {
+    +decimal amount
+    +string reason
+    +PaymentStatus status
+  }
+  class Field {
+    +bigint id
+    +FieldType type
+  }
+  class BookingStatus {
+    <<enumeration>>
+    HELD
+    CONFIRMED
+    COMPLETED
+    CANCELLED_EXPIRED
+    CANCELLED_BY_USER
+    CANCELLED_BY_OWNER
+    REFUNDED
+  }
+  class SlotStatus {
+    <<enumeration>>
+    HELD
+    CONFIRMED
+    LOCKED
+    RELEASED
+  }
+  Booking "1" *-- "1..*" BookingSlot
+  Field "1" -- "0..*" BookingSlot
+  BookingSlot "1" -- "0..1" PriceHistory
+  Booking "1" -- "0..1" RecurringContract
+  Booking "1" -- "0..*" Payment
+  Payment "1" *-- "0..*" PaymentTransaction
+  Payment "1" -- "0..*" Refund
+  Booking ..> BookingStatus
+  BookingSlot ..> SlotStatus

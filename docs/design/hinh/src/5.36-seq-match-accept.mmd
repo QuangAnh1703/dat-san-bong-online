@@ -1,0 +1,25 @@
+sequenceDiagram
+  autonumber
+  actor H as Host captain
+  participant FE as Frontend
+  participant R as community.routes
+  participant RP as community.repository
+  participant DB as PostgreSQL
+  H->>FE: Accept away team
+  FE->>R: POST accept join_request
+  R->>RP: Check caller owns the post
+  RP->>DB: BEGIN
+  RP->>DB: SELECT match_post … FOR UPDATE
+  alt Post no longer OPEN
+    RP->>DB: ROLLBACK
+    R-->>FE: 409 (already matched)
+  else Post OPEN
+    RP->>DB: UPDATE join_request = ACCEPTED
+    RP->>DB: UPDATE other requests = REJECTED
+    RP->>DB: UPDATE match_post = MATCHED
+    RP->>DB: Add both teams to the match conversation
+    RP->>DB: INSERT notifications
+    RP->>DB: COMMIT
+    R-->>FE: 200 OK
+  end
+  Note over DB: Concurrent accepts wait for the row lock,<br/>then see MATCHED and are rejected

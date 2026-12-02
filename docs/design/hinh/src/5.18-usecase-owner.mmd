@@ -1,0 +1,23 @@
+flowchart LR
+  O["🧍<br/>Venue Owner"]:::actor
+  subgraph SYS["SanBong.id.vn system"]
+    direction TB
+    B1(["Register venue & sub-fields"]):::uc
+    B2(["Edit & resubmit venue for approval"]):::uc
+    B3(["Configure time-based pricing"]):::uc
+    B4(["Create flash sales"]):::uc
+    B5(["View schedule, lock fields"]):::uc
+    B6(["Confirm / reject bookings"]):::uc
+    B7(["Enter friendly-match scores"]):::uc
+    B8(["Canteen POS & inventory"]):::uc
+    B9(["Manage membership plans"]):::uc
+    B10(["Organise tournaments"]):::uc
+    B11(["View revenue & reply to reviews"]):::uc
+    BC(["Check venue ownership"]):::uc
+  end
+  O --- B1 & B2 & B3 & B4 & B5 & B6 & B7 & B8 & B9 & B10 & B11
+  B3 & B5 & B6 & B8 -. "«include»" .-> BC
+
+  classDef actor fill:#ffffff,stroke:#ffffff,font-size:15px
+  classDef uc fill:#eef4fc,stroke:#4b6b9a
+  style SYS fill:#fafafa,stroke:#64748b,stroke-width:1.5px

@@ -1,0 +1,15 @@
+flowchart TD
+  S((" ")):::st --> A["Select field, weekday, time,<br/>start and end date"]
+  A --> B["Generate all sessions"]
+  B --> C["Check each session with fn_is_slot_available()"]
+  C --> D{"Conflicts?"}:::dec
+  D -- "No" --> F
+  D -- "Yes" --> E["Return RECURRING_CONFLICT<br/>with conflicting dates"]
+  E --> E2{"Player decides"}:::dec
+  E2 -- "Cancel" --> END
+  E2 -- "Skip conflicting dates" --> F["Price sessions + package discount"]
+  F --> G["One transaction: insert RECURRING booking,<br/>recurring_contract and slots"]
+  G --> H["Show deposit payment"] --> END((("  "))):::st
+
+  classDef st fill:#111,stroke:#111,color:#111
+  classDef dec fill:#fff7e0,stroke:#b89b3c

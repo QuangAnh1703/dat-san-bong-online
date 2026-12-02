@@ -1,0 +1,34 @@
+flowchart LR
+  G["🧍<br/>Guest"]:::actor
+  P["🧍<br/>Player"]:::actor
+  O["🧍<br/>Venue Owner"]:::actor
+  A["🧍<br/>Administrator"]:::actor
+  subgraph SYS["SanBong.id.vn system"]
+    direction TB
+    U1(["Search venues & view availability"]):::uc
+    U2(["Ask AI assistant"]):::uc
+    U3(["Register / sign in"]):::uc
+    U4(["Book a field & pay deposit"]):::uc
+    U5(["Friendly matches & freelance players"]):::uc
+    U6(["Bill split, Elo & tournaments"]):::uc
+    U7(["Review & complaints"]):::uc
+    U8(["Manage venues & pricing"]):::uc
+    U9(["Manage schedule & bookings"]):::uc
+    U10(["Canteen POS, memberships, tournaments"]):::uc
+    U11(["Approve owners & venues"]):::uc
+    U12(["Manage users & complaints"]):::uc
+    U13(["Reports & knowledge base"]):::uc
+  end
+  SP["🏦<br/>SePay"]:::actor
+  DS["🤖<br/>DeepSeek"]:::actor
+  G --- U1 & U2 & U3
+  P -. "inherits Guest" .-> G
+  P --- U4 & U5 & U6 & U7
+  O --- U8 & U9 & U10
+  A --- U11 & U12 & U13
+  U4 --- SP
+  U2 --- DS
+
+  classDef actor fill:#ffffff,stroke:#ffffff,font-size:15px
+  classDef uc fill:#eef4fc,stroke:#4b6b9a
+  style SYS fill:#fafafa,stroke:#64748b,stroke-width:1.5px

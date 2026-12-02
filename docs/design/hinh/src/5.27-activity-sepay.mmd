@@ -1,0 +1,18 @@
+flowchart TD
+  S((" ")):::st --> A["SePay calls POST /api/payments/sepay/webhook"]
+  A --> B{"API key OK?"}:::dec
+  B -- "No" --> R1["Reject 401"] --> END
+  B -- "Yes" --> C{"Has BK code?"}:::dec
+  C -- "No" --> R2["Log only, return success"] --> END
+  C -- "Yes" --> D{"Duplicate?"}:::dec
+  D -- "Yes" --> R3["Ignore (idempotent)"] --> END
+  D -- "No" --> E["Insert payment_transaction,<br/>add amount to payment"]
+  E --> F{"Booking valid?"}:::dec
+  F -- "Expired / cancelled" --> G["Tell the player to file a complaint<br/>for a refund"] --> END
+  F -- "Still valid" --> H{"Deposit covered?"}:::dec
+  H -- "Not yet" --> I["Notify remaining amount,<br/>QR updates to the balance"] --> END
+  H -- "Yes" --> J["settlePaidDeposit:<br/>payment SUCCESS, booking + slots CONFIRMED"]
+  J --> K["Notify player and venue owner"] --> END((("  "))):::st
+
+  classDef st fill:#111,stroke:#111,color:#111
+  classDef dec fill:#fff7e0,stroke:#b89b3c

@@ -1,0 +1,45 @@
+erDiagram
+  direction LR
+  booking ||--o| match_result : "result of"
+  team ||--o{ match_result : "home or away"
+  venue ||--o{ tournament : hosts
+  tournament ||--o{ tournament_team : registers
+  team ||--o{ tournament_team : enters
+  tournament ||--o{ tournament_match : schedules
+  booking ||--o| tournament_match : "locks pitch for"
+  team {
+    bigint id PK
+  }
+  venue {
+    bigint id PK
+  }
+  booking {
+    bigint id PK
+  }
+  match_result {
+    bigint id PK
+    bigint booking_id FK,UK
+    bigint home_team_id FK
+    bigint away_team_id FK
+    varchar status
+    bigint recorded_by FK
+  }
+  tournament {
+    bigint id PK
+    bigint venue_id FK
+    bigint field_id FK
+    varchar format
+    varchar status
+  }
+  tournament_team {
+    bigint tournament_id PK,FK
+    bigint team_id PK,FK
+    varchar group_label
+  }
+  tournament_match {
+    bigint id PK
+    bigint tournament_id FK
+    bigint booking_id FK
+    bigint home_team_id FK
+    bigint away_team_id FK
+  }
