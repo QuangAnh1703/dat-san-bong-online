@@ -37,21 +37,24 @@ export const HeroSection = ({ onSearchSubmit }) => {
           {/* Natural kicker */}
           <div className="inline-flex items-center gap-2 text-xs font-bold tracking-wider text-emerald-400 uppercase mb-4">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping inline-block" />
-            <span>HÀ NỘI & TP.HCM</span>
+            <span>ĐẶT SÂN</span>
             <span className="text-emerald-700">/</span>
-            <span>4 CỤM SÂN TIÊU CHUẨN ĐANG MỞ</span>
+            <span>CÁP KÈO</span>
+            <span className="text-emerald-700">/</span>
+            <span>GHÉP CHÂN LẺ</span>
           </div>
 
           {/* Main Headline */}
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.1] mb-5 font-display text-balance">
-            Đặt sân trong 60 giây, <br className="hidden sm:inline" />
-            không cần gọi điện.
+            Sân trống hiện ngay, <br className="hidden sm:inline" />
+            chốt kèo một chạm.
           </h1>
 
           {/* Subtitle */}
           <p className="text-base sm:text-lg text-slate-300 font-normal leading-relaxed max-w-2xl mb-8">
-            Xem lịch trống theo thời gian thực của từng sân con, giữ chỗ 15 phút và đặt cọc online. Hết lo đặt trùng sân,
-            hết cảnh chờ chủ sân <span className="text-emerald-300 font-medium italic">"anh gọi lại sau nhé"</span>.
+            Xem ca trống của từng sân con theo thời gian thực, giữ chỗ 15 phút và chuyển cọc bằng VietQR, tiền vào là{' '}
+            <span className="text-emerald-300 font-medium">đơn tự xác nhận</span>. Thiếu đối hay thiếu người thì cáp kèo,
+            ghép chân lẻ ngay trên web.
           </p>
 
           {/* 3 Proof Stats inline */}
