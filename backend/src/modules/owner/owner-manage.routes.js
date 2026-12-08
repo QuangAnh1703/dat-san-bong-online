@@ -277,7 +277,46 @@ router.delete('/locks/:code', async (req, res, next) => {
   }
 });
 
-const FLASH_COLUMNS = `id, discount_percent, trigger_hours_before, is_active, floor_price`;
+const FLASH_COLUMNS = `id, discount_percent, trigger_hours_before, is_active, floor_price,
+  (SELECT json_agg(json_build_object('from_minute', lower(t.time_span), 'to_minute', upper(t.time_span))
+                   ORDER BY lower(t.time_span))
+     FROM promotion_time_span t WHERE t.promotion_id = promotion.id) AS time_spans`;
+const MAX_FLASH_TIME_SPANS = 6;
+const MINUTES_PER_DAY = 24 * 60;
+
+function invalidField(field, reason) {
+  return new AppError('INVALID_FIELD', { details: { field, reason } });
+}
+
+// null = bo gia san; khong lam tron len de chu san nhap so nao luu dung so do
+function parseFloorPrice(value) {
+  if (value === null) return null;
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 100000000) {
+    throw invalidField('floor_price', '0-100000000 hoac null');
+  }
+  return Math.round(value);
+}
+
+// Khung gio tinh bang phut trong ngay [from, to): 21:00-24:00 la 1260-1440.
+// Bang promotion_time_span khong co rang buoc chong lap nen phai kiem tra o day.
+function parseTimeSpans(value) {
+  if (!Array.isArray(value) || value.length > MAX_FLASH_TIME_SPANS) {
+    throw invalidField('time_spans', `mang toi da ${MAX_FLASH_TIME_SPANS} khung`);
+  }
+  const spans = value.map((span) => {
+    const from = span?.from_minute;
+    const to = span?.to_minute;
+    if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to > MINUTES_PER_DAY || from >= to) {
+      throw invalidField('time_spans', '0 <= from_minute < to_minute <= 1440');
+    }
+    return { from, to };
+  });
+  spans.sort((a, b) => a.from - b.from);
+  for (let i = 1; i < spans.length; i++) {
+    if (spans[i].from < spans[i - 1].to) throw invalidField('time_spans', 'cac khung gio bi chong lap');
+  }
+  return spans;
+}
 
 // GET /api/owner/venues/:id/flash-sale
 router.get('/venues/:id/flash-sale', async (req, res, next) => {
@@ -295,17 +334,23 @@ router.get('/venues/:id/flash-sale', async (req, res, next) => {
   }
 });
 
-// PUT /api/owner/venues/:id/flash-sale  body: { is_active, discount_percent, trigger_hours_before }
+// PUT /api/owner/venues/:id/flash-sale
+// body: { is_active, discount_percent, trigger_hours_before, floor_price?, time_spans? }
+// floor_price / time_spans khong gui thi giu nguyen gia tri cu; time_spans = [] la ap dung ca ngay
 router.put('/venues/:id/flash-sale', async (req, res, next) => {
-  const { is_active = true, discount_percent, trigger_hours_before } = req.body || {};
+  const body = req.body || {};
+  const { is_active = true, discount_percent, trigger_hours_before } = body;
   try {
-    requireFields(req.body, ['discount_percent', 'trigger_hours_before']);
+    requireFields(body, ['discount_percent', 'trigger_hours_before']);
     if (!Number.isInteger(discount_percent) || discount_percent < 1 || discount_percent > 90) {
-      throw new AppError('INVALID_FIELD', { details: { field: 'discount_percent', reason: '1-90' } });
+      throw invalidField('discount_percent', '1-90');
     }
     if (!Number.isInteger(trigger_hours_before) || trigger_hours_before < 1 || trigger_hours_before > 48) {
-      throw new AppError('INVALID_FIELD', { details: { field: 'trigger_hours_before', reason: '1-48' } });
+      throw invalidField('trigger_hours_before', '1-48');
     }
+    const hasFloor = body.floor_price !== undefined;
+    const floorPrice = hasFloor ? parseFloorPrice(body.floor_price) : null;
+    const timeSpans = body.time_spans !== undefined ? parseTimeSpans(body.time_spans) : null;
     const venueId = Number(req.params.id);
 
     const flash = await withTransaction(async (c) => {
@@ -315,19 +360,36 @@ router.put('/venues/:id/flash-sale', async (req, res, next) => {
           ORDER BY created_at DESC LIMIT 1 FOR UPDATE`,
         [venueId]
       );
+      let promotionId;
       if (existing.rowCount) {
-        const r = await c.query(
-          `UPDATE promotion SET is_active = $2, discount_percent = $3, trigger_hours_before = $4
-            WHERE id = $1 RETURNING ${FLASH_COLUMNS}`,
-          [existing.rows[0].id, !!is_active, discount_percent, trigger_hours_before]
+        promotionId = existing.rows[0].id;
+        await c.query(
+          `UPDATE promotion SET is_active = $2, discount_percent = $3, trigger_hours_before = $4,
+                  floor_price = CASE WHEN $5::boolean THEN $6::numeric ELSE floor_price END
+            WHERE id = $1`,
+          [promotionId, !!is_active, discount_percent, trigger_hours_before, hasFloor, floorPrice]
         );
-        return r.rows[0];
+      } else {
+        const r = await c.query(
+          `INSERT INTO promotion (venue_id, type, name, discount_percent, trigger_hours_before, floor_price, is_active)
+           VALUES ($1, 'FLASH_SALE', 'Flash Sale giờ vắng', $2, $3, $4, $5) RETURNING id`,
+          [venueId, discount_percent, trigger_hours_before, floorPrice, !!is_active]
+        );
+        promotionId = r.rows[0].id;
       }
-      const r = await c.query(
-        `INSERT INTO promotion (venue_id, type, name, discount_percent, trigger_hours_before, is_active)
-         VALUES ($1, 'FLASH_SALE', 'Flash Sale giờ vắng', $2, $3, $4) RETURNING ${FLASH_COLUMNS}`,
-        [venueId, discount_percent, trigger_hours_before, !!is_active]
-      );
+
+      if (timeSpans) {
+        await c.query(`DELETE FROM promotion_time_span WHERE promotion_id = $1`, [promotionId]);
+        if (timeSpans.length) {
+          await c.query(
+            `INSERT INTO promotion_time_span (promotion_id, time_span)
+             SELECT $1, int4range(u.f, u.t) FROM unnest($2::int[], $3::int[]) AS u(f, t)`,
+            [promotionId, timeSpans.map((t) => t.from), timeSpans.map((t) => t.to)]
+          );
+        }
+      }
+
+      const r = await c.query(`SELECT ${FLASH_COLUMNS} FROM promotion WHERE id = $1`, [promotionId]);
       return r.rows[0];
     });
     res.json({ flash_sale: flash });

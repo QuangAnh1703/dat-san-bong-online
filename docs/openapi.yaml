@@ -2349,7 +2349,10 @@ paths:
     put:
       tags: [Chu san - Van hanh]
       summary: Bat / tat / sua Flash Sale gio vang
-      description: Slot con trong va cach gio da <= `trigger_hours_before` gio duoc giam `discount_percent`%.
+      description: >
+        Slot con trong va cach gio da <= `trigger_hours_before` gio duoc giam `discount_percent`%,
+        khong thap hon `floor_price`, chi trong cac `time_spans` (neu co).
+        `floor_price` / `time_spans` khong gui thi giu nguyen gia tri cu.
       security:
         - BearerAuth: []
       parameters:
@@ -2365,9 +2368,28 @@ paths:
                 is_active:            { type: boolean, default: true }
                 discount_percent:     { type: integer, minimum: 1, maximum: 90 }
                 trigger_hours_before: { type: integer, minimum: 1, maximum: 48 }
+                floor_price:
+                  type: number
+                  nullable: true
+                  minimum: 0
+                  description: Gia san moi slot (VND); null = bo gia san
+                time_spans:
+                  type: array
+                  maxItems: 6
+                  description: >
+                    Khung gio ap dung, tinh bang phut trong ngay [from_minute, to_minute);
+                    21:00-24:00 = 1260-1440. Mang rong = ap dung ca ngay. Cac khung khong duoc chong lap.
+                  items:
+                    type: object
+                    required: [from_minute, to_minute]
+                    properties:
+                      from_minute: { type: integer, minimum: 0, maximum: 1439 }
+                      to_minute:   { type: integer, minimum: 1, maximum: 1440 }
       responses:
         '200':
-          description: Cau hinh sau khi luu
+          description: Cau hinh sau khi luu (kem `floor_price`, `time_spans`)
+        '400':
+          description: '`INVALID_FIELD` - sai mien gia tri hoac khung gio chong lap'
 
   /api/admin/users/{id}/status:
     put:
