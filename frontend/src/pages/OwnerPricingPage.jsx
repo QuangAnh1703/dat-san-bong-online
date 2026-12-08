@@ -29,6 +29,45 @@ const EMPTY_RULE = {
   label: '',
 };
 
+const MAX_FLASH_TIME_SPANS = 6;
+const MINUTES_PER_DAY = 24 * 60;
+const EMPTY_FLASH = { is_active: false, discount_percent: 30, trigger_hours_before: 3, floor_price: '', time_spans: [] };
+
+const hhmmToMinutes = (t) => {
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + (m || 0);
+};
+
+// Ô giờ không nhập được 24:00 nên giờ kết thúc 00:00 hiểu là hết ngày (1440 phút)
+const toSpanPayload = ({ from, to }) => {
+  const toMinute = hhmmToMinutes(to);
+  return { from_minute: hhmmToMinutes(from), to_minute: toMinute === 0 ? MINUTES_PER_DAY : toMinute };
+};
+
+const toFlashForm = (f) =>
+  f
+    ? {
+        is_active: f.is_active,
+        discount_percent: f.discount_percent,
+        trigger_hours_before: f.trigger_hours_before,
+        floor_price: f.floor_price != null ? String(Number(f.floor_price)) : '',
+        time_spans: (f.time_spans || []).map((t) => ({
+          from: minutesToHHMM(t.from_minute),
+          to: minutesToHHMM(t.to_minute % MINUTES_PER_DAY),
+        })),
+      }
+    : EMPTY_FLASH;
+
+// Trả về câu báo lỗi hoặc null; backend kiểm tra lại y hệt, ở đây chỉ để báo sớm
+function validateTimeSpans(spans) {
+  const list = spans.map(toSpanPayload).sort((a, b) => a.from_minute - b.from_minute);
+  if (list.some((t) => t.from_minute >= t.to_minute)) return 'Giờ bắt đầu của khung phải trước giờ kết thúc.';
+  for (let i = 1; i < list.length; i++) {
+    if (list[i].from_minute < list[i - 1].to_minute) return 'Các khung giờ Flash Sale đang chồng lên nhau.';
+  }
+  return null;
+}
+
 const NUM_INPUT =
   'w-full h-9 px-2 rounded-lg border border-slate-700 bg-slate-800 text-white tabular-nums focus:outline-none focus:border-amber-500';
 
@@ -43,8 +82,9 @@ export const OwnerPricingPage = () => {
   const [adding, setAdding] = useState(false);
   const [addError, setAddError] = useState(null);
 
-  const [flash, setFlash] = useState({ is_active: false, discount_percent: 30, trigger_hours_before: 3 });
+  const [flash, setFlash] = useState(EMPTY_FLASH);
   const [savingFlash, setSavingFlash] = useState(false);
+  const [flashError, setFlashError] = useState(null);
 
   const loadRows = async () => {
     setRowsLoading(true);
@@ -63,18 +103,7 @@ export const OwnerPricingPage = () => {
     loadRows();
     apiClient.owner
       .getFlashSale(pitchId)
-      .then((res) => {
-        const f = res.flash_sale;
-        setFlash(
-          f
-            ? {
-                is_active: f.is_active,
-                discount_percent: f.discount_percent,
-                trigger_hours_before: f.trigger_hours_before,
-              }
-            : { is_active: false, discount_percent: 30, trigger_hours_before: 3 },
-        );
-      })
+      .then((res) => setFlash(toFlashForm(res.flash_sale)))
       .catch((err) => showToast(errorMessage(err), 'error'));
   }, [pitchId]);
 
@@ -138,15 +167,33 @@ export const OwnerPricingPage = () => {
     }
   };
 
+  const updateSpan = (index, patch) =>
+    setFlash((f) => ({ ...f, time_spans: f.time_spans.map((t, i) => (i === index ? { ...t, ...patch } : t)) }));
+  const addSpan = () => setFlash((f) => ({ ...f, time_spans: [...f.time_spans, { from: '09:00', to: '15:00' }] }));
+  const removeSpan = (index) => setFlash((f) => ({ ...f, time_spans: f.time_spans.filter((_, i) => i !== index) }));
+
   const handleSaveFlash = async (e) => {
     e.preventDefault();
+    setFlashError(null);
+    const spanError = validateTimeSpans(flash.time_spans);
+    if (spanError) {
+      setFlashError(spanError);
+      return;
+    }
     setSavingFlash(true);
     try {
-      await apiClient.owner.saveFlashSale(pitchId, flash);
+      const res = await apiClient.owner.saveFlashSale(pitchId, {
+        is_active: flash.is_active,
+        discount_percent: flash.discount_percent,
+        trigger_hours_before: flash.trigger_hours_before,
+        floor_price: flash.floor_price === '' ? null : Number(flash.floor_price),
+        time_spans: flash.time_spans.map(toSpanPayload),
+      });
+      setFlash(toFlashForm(res.flash_sale));
       showToast(flash.is_active ? 'Đã bật Flash Sale giờ vắng' : 'Đã tắt Flash Sale');
       await reloadPitches();
     } catch (err) {
-      showToast(errorMessage(err), 'error');
+      setFlashError(errorMessage(err));
     } finally {
       setSavingFlash(false);
     }
@@ -379,13 +426,76 @@ export const OwnerPricingPage = () => {
                 className={OWNER_INPUT}
               />
             </div>
-            {managedPitch?.flashSale?.timeSpans && (
-              <p className="text-[0.8125rem] text-slate-500">
-                Chỉ áp dụng trong các khung:{' '}
-                {managedPitch.flashSale.timeSpans
-                  .map((t) => `${minutesToHHMM(t.fromMinute)}-${minutesToHHMM(t.toMinute)}`)
-                  .join(', ')}
-              </p>
+            <div>
+              <label className="text-slate-300 font-semibold block mb-1">Giá sàn mỗi slot (đ)</label>
+              <input
+                type="number"
+                min={0}
+                step={1000}
+                placeholder="Để trống nếu không giới hạn"
+                value={flash.floor_price}
+                onChange={(e) =>
+                  setFlash({
+                    ...flash,
+                    floor_price: e.target.value === '' ? '' : String(Math.max(0, Number(e.target.value))),
+                  })
+                }
+                className={OWNER_INPUT}
+              />
+              <p className="text-slate-500 mt-1">Giảm giá xong mà thấp hơn mức này thì chỉ giảm tới đúng giá sàn.</p>
+            </div>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-300 font-semibold">Khung giờ áp dụng</span>
+                {flash.time_spans.length < MAX_FLASH_TIME_SPANS && (
+                  <button type="button" onClick={addSpan} className={`${OWNER_SECONDARY_BTN} inline-flex items-center gap-1`}>
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Thêm khung</span>
+                  </button>
+                )}
+              </div>
+              {flash.time_spans.length === 0 ? (
+                <p className="text-slate-500">Chưa chọn khung nào: áp dụng cho mọi giờ trong ngày.</p>
+              ) : (
+                flash.time_spans.map((t, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <input
+                      type="time"
+                      step={1800}
+                      value={t.from}
+                      onChange={(e) => updateSpan(i, { from: e.target.value })}
+                      aria-label={`Khung ${i + 1}: từ`}
+                      className={OWNER_INPUT}
+                    />
+                    <span className="text-slate-500 shrink-0">đến</span>
+                    <input
+                      type="time"
+                      step={1800}
+                      value={t.to}
+                      onChange={(e) => updateSpan(i, { to: e.target.value })}
+                      aria-label={`Khung ${i + 1}: đến`}
+                      className={OWNER_INPUT}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeSpan(i)}
+                      aria-label={`Xóa khung ${i + 1}`}
+                      className="shrink-0 p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-slate-800"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))
+              )}
+              {flash.time_spans.length > 0 && (
+                <p className="text-slate-500">Giờ kết thúc 00:00 nghĩa là đến hết ngày.</p>
+              )}
+            </div>
+            {flashError && (
+              <div className="p-2.5 rounded-xl bg-rose-950/70 border border-rose-800 text-rose-300 flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-px" />
+                <span>{flashError}</span>
+              </div>
             )}
             <button type="submit" disabled={savingFlash} className={`w-full ${OWNER_PRIMARY_BTN}`}>
               {savingFlash ? 'Đang lưu...' : 'Lưu cấu hình'}
