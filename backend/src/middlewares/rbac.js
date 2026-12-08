@@ -1,5 +1,6 @@
 'use strict';
 const { AppError } = require('../lib/errors');
+const { authRequiredError } = require('./auth');
 
 /**
  * RBAC Middleware - Role-Based Access Control
@@ -17,22 +18,14 @@ function requireAuth(req, res, next) {
 
   // Token validation done in JWT middleware (if exists)
   // This is just a placeholder for now
-  if (!req.user) {
-    return next(new AppError('UNAUTHORIZED', {
-      message: 'Invalid token'
-    }));
-  }
+  if (!req.user) return next(authRequiredError(req, 'Invalid token'));
 
   next();
 }
 
 function requireRole(...allowedRoles) {
   return (req, res, next) => {
-    if (!req.user) {
-      return next(new AppError('UNAUTHORIZED', {
-        message: 'User not authenticated'
-      }));
-    }
+    if (!req.user) return next(authRequiredError(req, 'User not authenticated'));
 
     const userRole = req.user.role;
 
@@ -118,11 +111,7 @@ function checkPermission() {
     }
 
     // Check auth
-    if (!req.user) {
-      return next(new AppError('UNAUTHORIZED', {
-        message: 'Authentication required'
-      }));
-    }
+    if (!req.user) return next(authRequiredError(req));
 
     // Check role
     if (!allowedRoles.includes(req.user.role)) {

@@ -28,27 +28,28 @@ function verifyAccessToken(req, res, next) {
     };
     next();
   } catch (err) {
+    // Token het han / sai: coi nhu khach de route cong khai van tra du lieu; route can dang nhap
+    // bao dung ma loi nay qua authRequiredError() (frontend dua vao TOKEN_EXPIRED de refresh)
     if (err.name === 'TokenExpiredError') {
-      return next(new AppError('TOKEN_EXPIRED', {
-        message: 'Access token expired'
-      }));
+      req.authError = new AppError('TOKEN_EXPIRED', { message: 'Access token expired' });
+      return next();
     }
     if (err.name === 'JsonWebTokenError') {
-      return next(new AppError('INVALID_TOKEN', {
-        message: 'Invalid access token'
-      }));
+      req.authError = new AppError('INVALID_TOKEN', { message: 'Invalid access token' });
+      return next();
     }
     next(err);
   }
 }
 
+// Loi tra ve khi route bat buoc dang nhap ma khong co req.user
+function authRequiredError(req, message = 'Authentication required') {
+  return req.authError || new AppError('UNAUTHORIZED', { message });
+}
+
 function requireAuthenticated(req, res, next) {
-  if (!req.user) {
-    return next(new AppError('UNAUTHORIZED', {
-      message: 'Authentication required'
-    }));
-  }
+  if (!req.user) return next(authRequiredError(req));
   next();
 }
 
-module.exports = { verifyAccessToken, requireAuthenticated };
+module.exports = { verifyAccessToken, requireAuthenticated, authRequiredError };
