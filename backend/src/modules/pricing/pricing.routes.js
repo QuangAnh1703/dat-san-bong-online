@@ -238,13 +238,16 @@ router.put('/:venueId/:id', requireAuthenticated, requireRole('OWNER', 'ADMIN'),
       values.push(label);
     }
 
+    // paramIndex dang tro vao so tiep theo chua dung -> id va venueId la hai so ke tiep
+    const idParam = paramIndex;
+    const venueParam = paramIndex + 1;
     values.push(Number(id), Number(venueId));
 
     const result = await withTransaction(async (c) => {
       const rule = await c.query(
         `UPDATE price_rule
          SET ${updates.join(', ')}
-         WHERE id = $${paramIndex + 1} AND venue_id = $${paramIndex + 2}
+         WHERE id = $${idParam} AND venue_id = $${venueParam}
          RETURNING id, venue_id, field_type, day_type,
                    lower(time_span) AS from_minute, upper(time_span) AS to_minute,
                    base_price, multiplier, label, created_at`,
