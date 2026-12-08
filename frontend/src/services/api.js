@@ -84,8 +84,24 @@ function refreshSession() {
   return refreshing;
 }
 
+// Doc exp trong payload JWT (khong xac thuc chu ky, chi de biet luc nao can doi token)
+function tokenExpiresAt(token) {
+  try {
+    const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(atob(part)).exp * 1000;
+  } catch {
+    return 0;
+  }
+}
+
+// Con duoi 30 giay thi doi token truoc, tranh request bi 401 TOKEN_EXPIRED roi phai goi lai
+const REFRESH_MARGIN_MS = 30 * 1000;
+
 async function fetchApi(endpoint, options = {}, retried = false) {
-  const token = tokenStore.get();
+  let token = tokenStore.get();
+  if (token && !retried && tokenExpiresAt(token) - Date.now() < REFRESH_MARGIN_MS) {
+    if (await refreshSession()) token = tokenStore.get();
+  }
   let res;
   try {
     res = await fetch(`${BASE_URL}${endpoint}`, {
