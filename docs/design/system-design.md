@@ -410,7 +410,6 @@ frontend/src/
 | Chỉ thu tiền cọc qua SePay | Gói hội viên, lệ phí giải chưa thu được online (nút mua / đăng ký giải có phí đang khóa) | Tạo đơn SePay cho `wallet_topup` / `tournament_team` theo khuôn `sepay.routes.js` |
 | Thông báo dựa vào polling 60 giây | Trễ tới 1 phút | WebSocket / SSE khi cần real-time thật |
 | Hoàn tiền (`REFUND_PENDING`) chỉ là đánh dấu, chủ sân / admin tự chuyển trả ngoài hệ thống | Không có bằng chứng hoàn tiền trong hệ thống | Lưu mã giao dịch hoàn / tích hợp API chi hộ |
-| `csdl/db/all_in_one.sql` chỉ tới V10 | Dựng DB bằng file này sẽ thiếu V11–V16 | Dùng `npm run migrate`, hoặc cập nhật lại file |
 | Đăng ký SĐT không có OTP (chưa tích hợp SMS) | Tài khoản SĐT ở trạng thái `PENDING_VERIFY`, không xác minh được số | Tích hợp nhà cung cấp SMS, dùng lại `otp.service` |
 | Google OAuth chế độ mock (dev) cho đăng nhập bằng email bất kỳ, kể cả email admin | Chỉ chạy khi `NODE_ENV !== 'production'` và chưa cấu hình `GOOGLE_OAUTH_*` | Không bật mock ở môi trường dùng chung |
 | Chat dùng polling (4 giây khi mở, 60 giây cho số chưa đọc) | Trễ vài giây, tốn request | WebSocket / SSE |

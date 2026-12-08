@@ -59,8 +59,7 @@ Kiến trúc 3 lớp độc lập: Frontend (React), Backend (Express), Database
 ├── csdl/                        Database
 │   ├── docker-compose.yml       PostgreSQL 16 + Redis 7 + Adminer
 │   └── db/
-│       ├── migration/           V01..V24 (SQL)
-│       └── all_in_one.sql
+│       └── migration/           V01..V31 (SQL)
 │
 ├── docs/
 │   └── openapi.yaml            API specification (OpenAPI 3.0)

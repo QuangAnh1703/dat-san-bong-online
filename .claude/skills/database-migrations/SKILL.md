@@ -47,7 +47,7 @@ npm run migrate            # áp dụng migration mới
 npm run migrate:validate   # kiểm tra schema khớp
 ```
 
-Sau khi thêm migration: cập nhật `csdl/db/all_in_one.sql` nếu file đó đang dùng để dựng DB từ đầu, và sửa repository/OpenAPI nếu cột đổi ảnh hưởng tới API.
+Sau khi thêm migration: sửa repository/OpenAPI nếu cột đổi ảnh hưởng tới API.
 
 ## Checklist
 

@@ -3,7 +3,6 @@
 frontend
 docs
 csdl/pgdata
-csdl/db/all_in_one.sql
 **/.env
 **/*.log
 .vscode
