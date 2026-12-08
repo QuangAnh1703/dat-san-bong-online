@@ -44,13 +44,31 @@ async function addSlot(c, bookingId, f, date, start, end, price, quote) {
   );
 }
 
-// Tien coc da ve qua chuyen khoan (gia lap webhook ngan hang, provider MOCK nhu cac ban ghi test khac)
+// Tien coc da ve qua chuyen khoan (gia lap webhook ngan hang, provider MOCK nhu cac ban ghi test khac).
+// Ghi du nhu luong SePay that: bank_transaction + payment SUCCESS + payment_transaction, vi bao cao doc tu payment.
 async function paid(c, b, amount, when) {
+  const txn = (
+    await c.query(
+      `INSERT INTO bank_transaction (provider, provider_txn_id, account_number, bank_name, amount, content,
+                                     transaction_at, booking_id, status, raw_payload, received_at)
+       VALUES ('MOCK', gen_random_uuid()::text, '0123456789', 'Vietcombank', $1, $2, $3, $4, 'APPLIED', $5, $3)
+       RETURNING provider_txn_id`,
+      [amount, `SANBONG ${b.code}`, when, b.id, JSON.stringify({ mock: true, seed: 'demo', amount, content: `SANBONG ${b.code}` })]
+    )
+  ).rows[0].provider_txn_id;
+  const pm = (
+    await c.query(
+      `INSERT INTO payment (booking_id, method, status, amount, provider_ref, provider_txn_no, paid_at, created_at, updated_at)
+       VALUES ($1, 'SEPAY', 'SUCCESS', $2, $3, $4, $5, $5, $5)
+       ON CONFLICT (provider_ref) DO UPDATE SET amount = payment.amount + EXCLUDED.amount, paid_at = EXCLUDED.paid_at
+       RETURNING id`,
+      [b.id, amount, `QR-${b.code}`, txn, when]
+    )
+  ).rows[0].id;
   await c.query(
-    `INSERT INTO bank_transaction (provider, provider_txn_id, account_number, bank_name, amount, content,
-                                   transaction_at, booking_id, status, raw_payload, received_at)
-     VALUES ('MOCK', gen_random_uuid()::text, '0123456789', 'Vietcombank', $1, $2, $3, $4, 'APPLIED', $5, $3)`,
-    [amount, `SANBONG ${b.code}`, when, b.id, JSON.stringify({ mock: true, seed: 'demo', amount, content: `SANBONG ${b.code}` })]
+    `INSERT INTO payment_transaction (payment_id, type, amount, provider, provider_txn_no, response_code, signature_valid, raw_payload)
+     VALUES ($1, 'DEPOSIT', $2, 'SEPAY', $3, 'IN', TRUE, $4)`,
+    [pm, amount, txn, JSON.stringify({ mock: true, seed: 'demo' })]
   );
 }
 
