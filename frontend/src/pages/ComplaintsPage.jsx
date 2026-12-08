@@ -4,14 +4,7 @@ import { MessageSquareWarning, Loader2, ChevronDown, Send, Clock, ExternalLink }
 import { errorMessage, useApp } from '../context/AppContext';
 import { apiClient } from '../services/api';
 import { Card, PageLayout } from '../components/ui/PageLayout';
-
-export const TICKET_STATUS = {
-  NEW: { text: 'Đã tiếp nhận', cls: 'bg-slate-800 text-slate-300' },
-  IN_PROGRESS: { text: 'Đang xử lý', cls: 'bg-cyan-950 text-cyan-300 border border-cyan-800' },
-  NEED_INFO: { text: 'Cần bổ sung thông tin', cls: 'bg-amber-950 text-amber-400 border border-amber-800' },
-  RESOLVED: { text: 'Đã xử lý', cls: 'bg-emerald-950 text-emerald-400 border border-emerald-800' },
-  CLOSED: { text: 'Đã đóng', cls: 'bg-slate-800 text-slate-400' },
-};
+import { TICKET_STATUS } from '../constants/status';
 
 const fmt = (iso) => (iso ? new Date(iso).toLocaleString('vi-VN') : '');
 

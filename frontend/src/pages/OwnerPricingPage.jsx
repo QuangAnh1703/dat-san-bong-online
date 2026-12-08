@@ -4,7 +4,8 @@ import { errorMessage, useApp } from '../context/AppContext';
 import { apiClient } from '../services/api';
 import { minutesToHHMM } from '../services/mappers';
 import { Card } from '../components/ui/PageLayout';
-import { OwnerPage, OWNER_INPUT, OWNER_PRIMARY_BTN, OWNER_SECONDARY_BTN } from '../components/owner/OwnerPage';
+import { OwnerPage } from '../components/owner/OwnerPage';
+import { OWNER_INPUT, OWNER_PRIMARY_BTN, OWNER_SECONDARY_BTN } from '../components/owner/ownerStyles';
 
 const DAY_TYPE = { WEEKEND: 'Cuối tuần', HOLIDAY: 'Ngày lễ' };
 

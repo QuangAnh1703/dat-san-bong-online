@@ -19,7 +19,8 @@ import { apiClient } from '../services/api';
 import { mapOwnerBooking, minutesToHHMM, toLocalISODate, todayISO } from '../services/mappers';
 import { Card } from '../components/ui/PageLayout';
 import { OccupancyBars, RevenueBars } from '../components/ReportCharts';
-import { OwnerPage, TODO_STATUSES, statusOf } from '../components/owner/OwnerPage';
+import { OwnerPage } from '../components/owner/OwnerPage';
+import { TODO_STATUSES, statusOf } from '../components/owner/ownerStyles';
 
 const Stat = ({ icon: Icon, iconCls, label, value, valueCls = 'text-white', hint }) => (
   <div className="bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-800 space-y-1 min-w-0">

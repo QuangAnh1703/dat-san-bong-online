@@ -4,7 +4,7 @@ import { AlertTriangle, ChevronRight, Clock } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { PageLayout } from '../components/ui/PageLayout';
 import { AdminCard, EmptyNote } from '../components/admin/AdminShared';
-import { TICKET_STATUS } from './ComplaintsPage';
+import { TICKET_STATUS } from '../constants/status';
 
 const isOpen = (c) => !['RESOLVED', 'CLOSED'].includes(c.status);
 

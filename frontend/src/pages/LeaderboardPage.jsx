@@ -4,6 +4,7 @@ import { Flame, Loader2, Medal, ShieldCheck, Trophy } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { apiClient } from '../services/api';
 import { PageLayout } from '../components/ui/PageLayout';
+import { tournamentStatus, FORMAT_LABEL } from '../constants/status';
 
 const SORTS = [
   ['elo', 'Điểm Elo'],
@@ -18,17 +19,6 @@ const METRIC = {
   streak: { value: (t) => t.win_streak, unit: 'chuỗi thắng' },
   reputation: { value: (t) => t.reputation_score, unit: 'uy tín' },
 };
-export const TOURNAMENT_STATUS = {
-  OPEN: { text: 'Đang nhận đăng ký', cls: 'bg-emerald-950 text-emerald-400 border border-emerald-800' },
-  ONGOING: { text: 'Đang thi đấu', cls: 'bg-amber-950 text-amber-400 border border-amber-800' },
-  FINISHED: { text: 'Đã kết thúc', cls: 'bg-slate-800 text-slate-300' },
-  CANCELLED: { text: 'Đã hủy', cls: 'bg-rose-950 text-rose-400 border border-rose-800' },
-};
-const REGISTRATION_CLOSED = { text: 'Hết hạn đăng ký', cls: 'bg-slate-800 text-amber-300 border border-slate-700' };
-// Giải vẫn OPEN cho tới khi BTC xếp lịch, nhưng quá hạn thì backend đã chặn đăng ký
-export const tournamentStatus = (t) =>
-  t.status === 'OPEN' && new Date(t.registration_deadline) <= new Date() ? REGISTRATION_CLOSED : TOURNAMENT_STATUS[t.status];
-export const FORMAT_LABEL = { ROUND_ROBIN: 'Đá vòng tròn', KNOCKOUT: 'Loại trực tiếp' };
 const vnd = (n) => `${Math.round(Number(n)).toLocaleString('vi-VN')}đ`;
 
 // PRD 2.1.9: bảng xếp hạng đội theo khu vực / toàn hệ thống + danh sách giải phong trào

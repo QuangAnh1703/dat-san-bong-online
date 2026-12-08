@@ -3,10 +3,11 @@ import { Coffee, LogOut, Minus, Package, Plus, ShoppingCart, Trash2 } from 'luci
 import { errorMessage, useApp } from '../context/AppContext';
 import { apiClient } from '../services/api';
 import { Card } from '../components/ui/PageLayout';
-import { OwnerPage, OWNER_INPUT, OWNER_PRIMARY_BTN, OWNER_SECONDARY_BTN } from '../components/owner/OwnerPage';
+import { OwnerPage } from '../components/owner/OwnerPage';
+import { OWNER_INPUT, OWNER_PRIMARY_BTN, OWNER_SECONDARY_BTN } from '../components/owner/ownerStyles';
 import { CheckoutModal } from '../components/owner/CheckoutModal';
 
-export const SERVICE_CATEGORIES = {
+const SERVICE_CATEGORIES = {
   DRINK: 'Nước giải khát',
   RENTAL: 'Cho thuê (giày, áo bib)',
   BALL: 'Bóng đá',

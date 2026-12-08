@@ -3,7 +3,7 @@ import { AlertTriangle, Loader2, LogOut } from 'lucide-react';
 import { errorMessage, useApp } from '../../context/AppContext';
 import { apiClient } from '../../services/api';
 import { Modal } from '../ui/Modal';
-import { OWNER_INPUT, OWNER_PRIMARY_BTN, OWNER_SECONDARY_BTN } from './OwnerPage';
+import { OWNER_INPUT, OWNER_PRIMARY_BTN, OWNER_SECONDARY_BTN } from './ownerStyles';
 
 const vnd = (n) => `${Math.round(Number(n)).toLocaleString('vi-VN')}đ`;
 

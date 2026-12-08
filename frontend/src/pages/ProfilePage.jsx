@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { errorMessage, useApp } from '../context/AppContext';
 import { Save, AlertCircle, UserCircle, Mail, Phone } from 'lucide-react';
-import { initialsOf } from '../components/Navbar';
+import { initialsOf } from '../services/mappers';
 import { Card, PageLayout } from '../components/ui/PageLayout';
 import { MyWalletsCard } from '../components/MyWalletsCard';
 import { POSITIONS } from '../services/mappers';

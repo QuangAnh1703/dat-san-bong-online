@@ -5,8 +5,9 @@ import { errorMessage, useApp } from '../context/AppContext';
 import { apiClient } from '../services/api';
 import { toLocalISODate } from '../services/mappers';
 import { Card } from '../components/ui/PageLayout';
-import { OwnerPage, OWNER_INPUT, OWNER_PRIMARY_BTN } from '../components/owner/OwnerPage';
-import { FORMAT_LABEL, tournamentStatus } from './LeaderboardPage';
+import { OwnerPage } from '../components/owner/OwnerPage';
+import { OWNER_INPUT, OWNER_PRIMARY_BTN } from '../components/owner/ownerStyles';
+import { FORMAT_LABEL, tournamentStatus } from '../constants/status';
 
 const vnd = (n) => `${Math.round(Number(n)).toLocaleString('vi-VN')}đ`;
 const inDays = (d) => toLocalISODate(new Date(Date.now() + d * 86_400_000));

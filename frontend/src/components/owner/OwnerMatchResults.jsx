@@ -3,7 +3,7 @@ import { Swords } from 'lucide-react';
 import { errorMessage, useApp } from '../../context/AppContext';
 import { apiClient } from '../../services/api';
 import { Modal } from '../ui/Modal';
-import { OWNER_PRIMARY_BTN } from './OwnerPage';
+import { OWNER_PRIMARY_BTN } from './ownerStyles';
 
 const SCORE_INPUT =
   'w-full h-12 rounded-xl bg-slate-800 border border-slate-700 text-white text-xl font-black text-center focus:outline-none focus:border-amber-500';

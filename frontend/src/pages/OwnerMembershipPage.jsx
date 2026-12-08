@@ -3,7 +3,8 @@ import { CreditCard, Plus, Wallet } from 'lucide-react';
 import { errorMessage, useApp } from '../context/AppContext';
 import { apiClient } from '../services/api';
 import { Card } from '../components/ui/PageLayout';
-import { OwnerPage, OWNER_INPUT, OWNER_PRIMARY_BTN } from '../components/owner/OwnerPage';
+import { OwnerPage } from '../components/owner/OwnerPage';
+import { OWNER_INPUT, OWNER_PRIMARY_BTN } from '../components/owner/ownerStyles';
 
 const vnd = (n) => `${Math.round(Number(n)).toLocaleString('vi-VN')}đ`;
 const EMPTY = { name: '', price: '', bonus: '', discount_percent: '' };

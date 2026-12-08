@@ -5,7 +5,7 @@ import { errorMessage, useApp } from '../context/AppContext';
 import { apiClient } from '../services/api';
 import { Card, PageLayout } from '../components/ui/PageLayout';
 import { ChoiceChips } from '../components/ui/ChoiceChips';
-import { OWNER_INPUT, OWNER_PRIMARY_BTN, OWNER_SECONDARY_BTN } from '../components/owner/OwnerPage';
+import { OWNER_INPUT, OWNER_PRIMARY_BTN, OWNER_SECONDARY_BTN } from '../components/owner/ownerStyles';
 
 const labelCls = 'text-xs text-slate-300 font-semibold block mb-1.5';
 // Ô trong một hàng flex: bỏ w-full của OWNER_INPUT để flex-1 / độ rộng cố định có tác dụng

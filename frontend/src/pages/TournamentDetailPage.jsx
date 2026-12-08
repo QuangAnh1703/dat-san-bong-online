@@ -5,7 +5,7 @@ import { errorMessage, useApp } from '../context/AppContext';
 import { apiClient } from '../services/api';
 import { Card, PageLayout } from '../components/ui/PageLayout';
 import { Modal } from '../components/ui/Modal';
-import { FORMAT_LABEL, tournamentStatus } from './LeaderboardPage';
+import { FORMAT_LABEL, tournamentStatus } from '../constants/status';
 
 const vnd = (n) => `${Math.round(Number(n)).toLocaleString('vi-VN')}đ`;
 const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;

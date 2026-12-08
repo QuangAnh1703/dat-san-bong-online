@@ -5,7 +5,8 @@ import { errorMessage, useApp } from '../context/AppContext';
 import { apiClient } from '../services/api';
 import { formatViDate, toLocalISODate } from '../services/mappers';
 import { Modal } from '../components/ui/Modal';
-import { OwnerPage, OWNER_INPUT, OWNER_PRIMARY_BTN, OWNER_SECONDARY_BTN } from '../components/owner/OwnerPage';
+import { OwnerPage } from '../components/owner/OwnerPage';
+import { OWNER_INPUT, OWNER_PRIMARY_BTN, OWNER_SECONDARY_BTN } from '../components/owner/ownerStyles';
 
 const SLOT_BADGE = {
   booked: { text: 'Đã có đội đặt', cls: 'bg-blue-950 text-blue-300 border border-blue-800' },

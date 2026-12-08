@@ -5,7 +5,7 @@ import { errorMessage, useApp } from '../context/AppContext';
 import { apiClient } from '../services/api';
 import { PageLayout } from '../components/ui/PageLayout';
 import { AdminCard, EmptyNote } from '../components/admin/AdminShared';
-import { TICKET_STATUS } from './ComplaintsPage';
+import { TICKET_STATUS } from '../constants/status';
 
 const fmt = (iso) => (iso ? new Date(iso).toLocaleString('vi-VN') : '');
 const vnd = (n) => `${Number(n || 0).toLocaleString('vi-VN')}đ`;

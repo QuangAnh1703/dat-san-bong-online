@@ -25,6 +25,7 @@ import {
   Coffee,
   Trophy,
 } from 'lucide-react';
+import { initialsOf } from '../services/mappers';
 
 // Số tin chưa đọc trong các nhóm chat trận đấu, cập nhật mỗi phút như chuông thông báo
 const ChatLink = () => {
@@ -61,15 +62,6 @@ const ChatLink = () => {
     </NavLink>
   );
 };
-
-export const initialsOf = (name) =>
-  name
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(-2)
-    .map((w) => w[0].toUpperCase())
-    .join('') || '?';
 
 const navCls = ({ isActive }) =>
   `flex items-center gap-1.5 transition-colors ${isActive ? 'text-emerald-400' : 'hover:text-emerald-400'}`;

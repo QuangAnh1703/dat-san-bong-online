@@ -4,9 +4,9 @@ import { Building2, Plus, Pencil, AlertCircle, Loader2, MapPin } from 'lucide-re
 import { errorMessage, useApp } from '../context/AppContext';
 import { apiClient } from '../services/api';
 import { Card, PageLayout } from '../components/ui/PageLayout';
-import { OWNER_PRIMARY_BTN } from '../components/owner/OwnerPage';
+import { OWNER_PRIMARY_BTN } from '../components/owner/ownerStyles';
 
-export const VENUE_STATUS = {
+const VENUE_STATUS = {
   PENDING: { text: 'Chờ Admin duyệt', cls: 'bg-violet-950 text-violet-300 border border-violet-800' },
   APPROVED: { text: 'Đang hoạt động', cls: 'bg-emerald-950 text-emerald-400 border border-emerald-800' },
   REJECTED: { text: 'Bị từ chối', cls: 'bg-rose-950 text-rose-400 border border-rose-800' },

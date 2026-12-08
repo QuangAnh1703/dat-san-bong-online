@@ -6,13 +6,8 @@ import { mapOwnerBooking } from '../services/mappers';
 import { Modal } from '../components/ui/Modal';
 import { CheckoutModal } from '../components/owner/CheckoutModal';
 import { OwnerMatchResults } from '../components/owner/OwnerMatchResults';
-import {
-  OwnerPage,
-  OWNER_INPUT,
-  OWNER_SECONDARY_BTN,
-  TODO_STATUSES,
-  statusOf,
-} from '../components/owner/OwnerPage';
+import { OwnerPage } from '../components/owner/OwnerPage';
+import { OWNER_INPUT, OWNER_SECONDARY_BTN, TODO_STATUSES, statusOf } from '../components/owner/ownerStyles';
 
 const FILTERS = [
   { key: 'todo', label: 'Cần xử lý', match: (b) => TODO_STATUSES.includes(b.status) },

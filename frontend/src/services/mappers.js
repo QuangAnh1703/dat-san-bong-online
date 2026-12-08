@@ -661,3 +661,13 @@ export const DEAL_OPTIONS = [
   { percent: 70, label: 'Thua trả 70%', hint: 'Đội thua 70%, đội thắng 30%' },
   { percent: 100, label: 'Thua trả 100%', hint: 'Đội thua trả toàn bộ tiền sân' },
 ];
+
+// Chữ cái đầu của hai từ cuối trong tên, dùng cho avatar
+export const initialsOf = (name) =>
+  name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(-2)
+    .map((w) => w[0].toUpperCase())
+    .join('') || '?';
